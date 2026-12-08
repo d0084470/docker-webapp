@@ -1,0 +1,28 @@
+name: Docker Build & Compose CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-validate:
+    name: Проверка Compose и сборка образов
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачать код репозитория
+        uses: actions/checkout@v4
+
+      - name: Создать тестовый .env из шаблона
+        run: cp .env.example .env
+
+      - name: Проверить конфигурацию docker-compose.yml
+        run: docker compose config -q
+
+      - name: Собрать Docker-образ приложения (flask-backend)
+        run: docker build -t flask-backend:ci .
+
+      - name: Собрать Docker-образ базы данных (postgres-local)
+        run: docker build -f Dockerfile.postgres -t postgres-local:ci .
